@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
+
 
 import AboutMeCanvas from "../ui/me_canvas";
 import AboutBar from "../ui/aboutBar";
@@ -11,33 +11,42 @@ export default function ContactSection(){
     const form = useRef();
     const [status, setStatus] = useState("");
 
-    const sendEmail = (e) => {
+    const sendEmail = async (e) => {
         e.preventDefault();
 
         setStatus("Sending...");
 
 
-        emailjs
-            .sendForm(
-                "service_42h3thh",
-                "template_a3qj924",
-                form.current,
-                {
-                    publicKey:"EHbWCLtWgvJtus-O7",
-                }
-            )
-            .then(
-                () => {
-                    setStatus("Message Sent!");
-                    form.current.reset();
-                },
-                (error) => {
-                    console.error(error);
-                    setStatus("Failed to send message.");
+        const formData = new FormData(form.current);
+
+        formData.append(
+            "access_key",
+            import.meta.env.VITE_WEB3FORMS
+            
+        );
+
+        try{
+            const response = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                body: formData,
+            });
+
+            const result =await response.json();
+            if (result.success) {
+                setStatus("Message sent successfully!");
+                form.current.reset();
+            }
+            else{
+                setStatus("Failed to send.");
+                console.error("Error:", result);
+            }
+        } catch(error){
+            console.error("Error:", error);
+            setStatus("Failed to send.");
+        }
 
 
-                }
-            );
+
     };
 
 
@@ -135,7 +144,7 @@ export default function ContactSection(){
 
                             </div>
 
-                            <form 
+                            <form
                                 ref= {form}
                                 onSubmit={sendEmail}
                                 className="MAILBODY w-[85%] h-full flex flex-col justify-start items-center pt-2 gap-2"
@@ -147,8 +156,9 @@ export default function ContactSection(){
 
                                         <input
                                         type="email"
-                                        name="from_email"
+                                        name="email"
                                         placeholder="youremail@example.com"
+                                        required
                                         className="border border-primary-light flex w-[90%] h-full bg-transparent text-secondary-light2 "></input>
                                     </div>
                                     
@@ -172,6 +182,7 @@ export default function ContactSection(){
                                         type="text"
                                         name="message"
                                         placeholder="Message"
+                                        required
                                         className="border border-primary-light flex w-[90%] h-full bg-transparent text-secondary-light2 justify-start items-center "></textarea>
                                     </div>
                                 </div>

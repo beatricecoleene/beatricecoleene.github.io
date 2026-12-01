@@ -2,7 +2,7 @@ import { useState } from "react";
 
 export default function Header({ children }){
     const [isOpen, setIsOpen] = useState(false);
-
+    //header
     return (
         <header className="fixed top-0 w-full z-50 
               
